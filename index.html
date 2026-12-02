@@ -3938,16 +3938,16 @@ var BETA_PREVIEW=null;
 var WEEKLY_CFG=null;
 /* 2026-11-21 22:57: 주간 1위 보상 — 서버 설정 없이 클라이언트에서 동작. 사용자 지시로 1위 스킨이 바뀌면 이 객체만 교체하면 교환 지급과 미리보기가 함께 바뀜.
    {label:보상이름, cost:파편 소모 개수, dup:보유 중일 때 지급 카노카, toa:토아번호, idx:그 토아의 색상/스킨 인덱스} */
-var WEEKLY_P1={label:'타라카바',cost:3,dup:300,toa:5,idx:6};/*2026-11-22 02:26 사용자 지시: 금주 1위 보상 '포하투 타라카바'*/
-function weeklyP1Art(){var w=WEEKLY_P1;if(w.art)return w.art;if(w.toa==null)return null;return (typeof artFor==='function')?artFor(w.toa,w.idx):null}
-function weeklyP1Owned(){var w=WEEKLY_P1;return !!(isLogged()&&ACC&&ACC.data&&ACC.data.owned&&ACC.data.owned[w.toa]&&ACC.data.owned[w.toa][w.idx])}
+var WEEKLY_P1={label:'타후?',cost:3,dup:300,toa:null,idx:null,beta:0};/*2026-12-02 22:12 사용자 지시: 금주 1위 보상 '타후?'(베타 스킨 0번)*/
+function weeklyP1Art(){var w=WEEKLY_P1;if(w.art)return w.art;if(w.beta!=null){var b=BETA_SKIN&&BETA_SKIN[w.beta];return b?(betaOwned(w.beta)?b.art:(b.sil||b.art)):null}if(w.toa==null)return null;return (typeof artFor==='function')?artFor(w.toa,w.idx):null}
+function weeklyP1Owned(){var w=WEEKLY_P1;if(w.beta!=null)return !!betaOwned(w.beta);return !!(isLogged()&&ACC&&ACC.data&&ACC.data.owned&&ACC.data.owned[w.toa]&&ACC.data.owned[w.toa][w.idx])}
 function exchangeWeeklyP1(){var w=WEEKLY_P1;
  if(!isLogged())return 'login';
  var f=(ACC&&ACC.data)?(ACC.data.frag||0):0;
  if(f<w.cost)return 'none';
  ACC.data.frag=f-w.cost;
  if(weeklyP1Owned()){ACC.data.kanoka=(ACC.data.kanoka||0)+w.dup;try{persist()}catch(e){}return 'dup'}
- ACC.data.owned=ACC.data.owned||{};ACC.data.owned[w.toa]=ACC.data.owned[w.toa]||{};ACC.data.owned[w.toa][w.idx]=1;
+   if(w.beta!=null){ACC.data.betaOwned=ACC.data.betaOwned||{};ACC.data.betaOwned[w.beta]=1}else{ACC.data.owned=ACC.data.owned||{};ACC.data.owned[w.toa]=ACC.data.owned[w.toa]||{};ACC.data.owned[w.toa][w.idx]=1;}
  try{persist()}catch(e){}return 'grant'}
 function weeklyRewardText(){var c=WEEKLY_CFG;if(!c)return '1위 보상 · 주간목표 달성 시 카노카+파편';
  var p1=(c.p1_kind==='kanoka')?('1위 '+c.p1_amount+' 카노카'):('1위 '+c.p1_label);
